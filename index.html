@@ -2,6 +2,7 @@
 <html lang="es-AR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Z0OyhG4XvFbNHufUNtRdrXfOfork1K5k4gPcb29EULU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mi colección de perfumes</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><text y=%2226%22 font-size=%2226%22>🧴</text></svg>">
@@ -243,7 +244,7 @@ main{max-width:1380px;margin:0 auto;padding:8px 28px 64px}
 (function(){
 'use strict';
 var CATALOG = [];
-var BY_ID = {};
+var BY_ID = Object.create(null);
 var KEY = 'perfumes-coleccion-v1';
 var state = { items: [] };
 var ui = { status: 'all', group: 'season', layout: 'shelf', q: '', season: 'all', occ: 'all' };
@@ -261,20 +262,32 @@ function save(){
   try { localStorage.setItem(KEY, JSON.stringify({ app: 'perfumes-coleccion', version: 1, items: state.items })); }
   catch (e) { toast('No se pudo guardar en este navegador. Exportá tu colección para no perderla.'); }
 }
+var MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+var MAX_IMG_CHARS = 1500000;
+var IMG_RE = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+\/]+={0,2}$/;
+var MANUAL_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+function safeImg(v){
+  return (typeof v === 'string' && v.length <= MAX_IMG_CHARS && IMG_RE.test(v)) ? v : null;
+}
+function newManualId(){ return 'm-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7); }
+function has(obj, k){ return typeof k === 'string' && Object.prototype.hasOwnProperty.call(obj, k); }
+
 function cleanItems(arr){
   if (!Array.isArray(arr)) return [];
-  var out = [], seen = {};
+  var out = [], seen = Object.create(null);
   arr.forEach(function(it){
     if (!it || typeof it !== 'object') return;
     var st = it.status === 'wishlist' ? 'wishlist' : 'tengo';
     if (it.manual) {
       var name = String(it.name || '').trim().slice(0, 120);
       if (!name) return;
-      var id = String(it.id || ('m-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7)));
-      if (seen[id]) return; seen[id] = 1;
-      var img = (typeof it.img === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(it.img)) ? it.img : null;
+      var id = (typeof it.id === 'string' && MANUAL_ID_RE.test(it.id)) ? it.id : newManualId();
+      if (seen[id] || has(BY_ID, id)) id = newManualId();
+      while (seen[id]) id = newManualId();
+      seen[id] = 1;
+      var img = safeImg(it.img);
       out.push({ id: id, manual: true, brand: String(it.brand || '').trim().slice(0, 80), name: name, img: img, status: st });
-    } else if (it.id && BY_ID[it.id] && !seen[it.id]) {
+    } else if (typeof it.id === 'string' && has(BY_ID, it.id) && !seen[it.id]) {
       seen[it.id] = 1;
       out.push({ id: it.id, status: st });
     }
@@ -284,7 +297,7 @@ function cleanItems(arr){
 function findItem(id){ for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) return state.items[i]; return null; }
 function info(it){
   if (it.manual) return { id: it.id, brand: it.brand || 'Sin marca', name: it.name, img: it.img, manual: true, seasons: '', shelf: 'none', occs: [], meta: 'Agregado a mano', gender: '' };
-  var p = BY_ID[it.id]; return p;
+  return has(BY_ID, it.id) ? BY_ID[it.id] : null;
 }
 function displayName(p){
   var n = p.name || '';
@@ -292,7 +305,7 @@ function displayName(p){
   return n;
 }
 function pic(p, cls){
-  if (p.img) return '<img src="' + p.img + '" alt="' + esc(p.name) + '" loading="lazy">';
+  if (p.img) return '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy">';
   var ini = esc(((p.brand || p.name || '?').trim()[0] || '?').toUpperCase());
   return '<div class="ph" aria-hidden="true">' + ini + '</div>';
 }
@@ -306,7 +319,7 @@ function setStatus(id, st, extra){
   var it = findItem(id);
   if (it) { it.status = st; }
   else if (extra) { state.items.push(extra); }
-  else if (BY_ID[id]) { state.items.push({ id: id, status: st }); }
+  else if (has(BY_ID, id)) { state.items.push({ id: id, status: st }); }
   save(); render(); refreshOpen();
 }
 function removeItem(id){
@@ -553,7 +566,7 @@ function manageHtml(id){
 }
 function renderFicha(id, keepScroll){
   var it = findItem(id);
-  var p = it ? info(it) : BY_ID[id];
+  var p = it ? info(it) : (has(BY_ID, id) ? BY_ID[id] : null);
   if (!p) return;
   var top = keepScroll ? dbody.scrollTop : 0;
   openId = id;
@@ -623,7 +636,7 @@ function addManual(st){
   var name = document.getElementById('mName').value.trim();
   var msg = document.getElementById('mMsg');
   if (!name) { msg.className = 'msg err'; msg.textContent = 'Escribí el nombre del perfume.'; return; }
-  var id = 'm-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+  var id = newManualId();
   state.items.push({ id: id, manual: true, brand: brand, name: name, img: manualImg, status: st });
   manualImg = null;
   save(); render();
@@ -643,6 +656,7 @@ function exportJson(){
   toast('Colección exportada (' + state.items.length + ')');
 }
 function importJson(file){
+  if (file.size > MAX_IMPORT_BYTES) { toast('El archivo es demasiado grande (máximo 5 MB).'); return; }
   var r = new FileReader();
   r.onload = function(){
     try {
@@ -668,7 +682,7 @@ document.addEventListener('click', function(e){
     var cur = findItem(id);
     if (cur && cur.status === st && drawerMode !== 'ficha') { /* already */ }
     setStatus(id, st);
-    var p = cur ? info(cur) : BY_ID[id];
+    var p = cur ? info(cur) : (has(BY_ID, id) ? BY_ID[id] : null);
     toast((p ? displayName(p) : 'Perfume') + ' → ' + (st === 'wishlist' ? 'Wishlist' : 'Tengo'));
     return;
   }
@@ -697,7 +711,7 @@ document.addEventListener('change', function(e){
     if (!f) { manualImg = null; pv.innerHTML = ''; return; }
     downscale(f, function(d){
       manualImg = d;
-      pv.innerHTML = d ? '<img src="' + d + '" alt="Vista previa"><span>Foto lista</span>' : '<span>No se pudo leer la imagen.</span>';
+      pv.innerHTML = d ? '<img src="' + esc(d) + '" alt="Vista previa"><span>Foto lista</span>' : '<span>No se pudo leer la imagen.</span>';
     });
   }
   if (e.target.id === 'importFile') {
@@ -718,7 +732,7 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && draw
 
 fetch('catalog.json').then(function(r){ if (!r.ok) throw new Error('catalog'); return r.json(); }).then(function(data){
   CATALOG = data;
-  BY_ID = {};
+  BY_ID = Object.create(null);
   CATALOG.forEach(function(p){ BY_ID[p.id] = p; });
   load();
   render();
