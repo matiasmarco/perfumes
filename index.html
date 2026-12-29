@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi colección de perfumes</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><text y=%2226%22 font-size=%2226%22>🧴</text></svg>">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#E4EBE1;color:#1f2937;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(237,243,235,.95);backdrop-filter:blur(8px);border-bottom:1px solid #D3DDD0}
+.topinner{max-width:1380px;margin:0 auto;padding:14px 28px 12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:650;letter-spacing:-.3px;color:#1f2937;margin-right:4px}
+.logo svg{display:block}
+.pills,.views{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pill,.vbtn{border:1px solid #D3DDD0;background:#F4F7F2;color:#4b5563;border-radius:999px;padding:6px 12px;font-size:13px}
+.pill:hover,.vbtn:hover{background:#EAF0E7}
+.pill.on,.vbtn.on{background:#1f2937;color:#fff;border-color:#1f2937}
+.views{padding-left:10px;border-left:1px solid #D3DDD0}
+.tools{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.search{position:relative}
+.search input{width:190px;border:1px solid #D3DDD0;background:#F3F6F1;border-radius:999px;padding:7px 12px 7px 32px;font-size:13px;color:#1f2937;outline:none}
+.search input:focus{border-color:#b9c9b3;background:#fff}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.45}
+.tbtn{border:1px solid #D3DDD0;background:#F4F7F2;color:#374151;border-radius:999px;padding:6px 12px;font-size:13px}
+.tbtn:hover{background:#EAF0E7}
+.tbtn.primary{background:#2f5d34;border-color:#2f5d34;color:#fff;font-weight:600}
+.tbtn.primary:hover{background:#274e2b}
+main{max-width:1380px;margin:0 auto;padding:8px 28px 64px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:14px 0 0}
+.filters .lbl{font-size:12px;color:#6b7280;margin-right:2px}
+.fchip{border:1px solid #D3DDD0;background:#F4F7F2;color:#4b5563;border-radius:999px;padding:4px 10px;font-size:12.5px}
+.fchip.on{background:#3f6b45;border-color:#3f6b45;color:#fff}
+.shelf{margin-top:26px}
+.shelf-h{display:flex;align-items:baseline;gap:8px;margin:0 0 6px 2px}
+.shelf-h h2{margin:0;font-size:22px;font-weight:500;letter-spacing:-.2px;color:#374151}
+.shelf-h .n{font-size:13px;color:#7c8a7a}
+.row{display:grid;grid-template-columns:repeat(var(--cols,6),minmax(0,1fr));column-gap:0;position:relative}
+.item{appearance:none;border:0;background:transparent;padding:0 6px;text-align:center;color:inherit;display:flex;flex-direction:column;align-items:center;min-width:0;position:relative}
+.item:focus-visible{outline:2px solid #d8c29d;outline-offset:-2px;border-radius:8px}
+.slot{height:128px;width:100%;display:flex;align-items:flex-end;justify-content:center;position:relative;padding-bottom:8px}
+.row::after{content:"";position:absolute;left:0;right:0;top:121px;height:7px;background:linear-gradient(#e8d7b8,#d8c29d);box-shadow:0 2px 3px rgba(120,90,40,.16);pointer-events:none}
+.slot img{max-height:108px;max-width:86%;width:auto;height:auto;object-fit:contain;object-position:bottom center;display:block;transition:transform .18s ease}
+.item:hover .slot img{transform:translateY(-3px)}
+.ph{width:62px;height:96px;border-radius:8px 8px 12px 12px;background:linear-gradient(#f7f4ee,#e6dfd2);border:1px solid #d9d0c0;display:flex;align-items:center;justify-content:center;color:#8a7d68;font-weight:650;font-size:20px;position:relative}
+.ph::before{content:"";position:absolute;top:-10px;width:22px;height:10px;border-radius:3px 3px 0 0;background:#cfc4b1}
+.brandline{margin-top:10px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#7d857b;line-height:1.3;max-width:100%;overflow-wrap:anywhere}
+.pname{margin-top:3px;font-size:13.5px;font-weight:550;color:#1f2937;line-height:1.25;max-width:100%;overflow-wrap:anywhere}
+.status{margin-top:6px;min-height:18px;display:flex;justify-content:center;align-items:center}
+.tengo{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:#4f7a52;letter-spacing:.02em}
+.tengo i{width:6px;height:6px;border-radius:50%;background:#5d8a5f;display:inline-block}
+.wish{display:inline-block;font-size:10.5px;color:#9a7040;background:#F7F4EC;border:1px solid #E0D5C2;border-radius:999px;padding:1px 7px}
+.noresult{text-align:center;color:#6b7280;padding:40px 0}
+
+.hero{margin:26px auto 0;max-width:720px;background:#F5F8F3;border:1px solid #D5DFD2;border-radius:18px;padding:26px 22px 22px;text-align:center;box-shadow:0 6px 24px rgba(47,93,52,.06)}
+.hero h1{margin:0 0 8px;font-size:24px;font-weight:600;letter-spacing:-.3px;color:#2b3a2d}
+.hero p{margin:0 auto 16px;max-width:520px;color:#4b5563;font-size:15px;line-height:1.5}
+.bigsearch{position:relative;max-width:520px;margin:0 auto}
+.bigsearch input{width:100%;border:1px solid #c9d6c4;background:#fff;border-radius:999px;padding:13px 16px 13px 44px;font-size:16px;outline:none;color:#1f2937}
+.bigsearch input:focus{border-color:#3f6b45;box-shadow:0 0 0 3px rgba(63,107,69,.15)}
+.bigsearch svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);opacity:.5}
+.hero .results{margin-top:14px;text-align:left}
+.hero .manual-link{margin-top:14px;font-size:13.5px;color:#4b5563}
+.linkbtn{border:0;background:none;color:#2f5d34;text-decoration:underline;padding:0;font-size:inherit}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.chip{border:1px solid #D3DDD0;background:#fff;border-radius:999px;padding:5px 11px;font-size:13px;color:#374151}
+.chip:hover{background:#EAF0E7}
+
+.results{display:flex;flex-direction:column;gap:8px}
+.res{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #DCE4D8;border-radius:14px;padding:8px 10px}
+.res-pic{flex:0 0 56px;width:56px;height:70px;display:flex;align-items:flex-end;justify-content:center;border:0;background:transparent;padding:0}
+.res-pic img{max-height:68px;max-width:100%;object-fit:contain;object-position:bottom}
+.res-pic .ph{width:40px;height:58px;font-size:15px}
+.res-info{flex:1 1 auto;min-width:0}
+.res-brand{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#7d857b}
+.res-name{font-size:15px;font-weight:600;color:#1f2937;line-height:1.25;border:0;background:none;padding:0;text-align:left;color:#1f2937}
+.res-meta{font-size:12px;color:#6b7280;margin-top:2px}
+.res-actions{display:flex;gap:6px;flex:0 0 auto}
+.sbtn{border:1px solid #c9d6c4;background:#F4F7F2;border-radius:999px;padding:6px 11px;font-size:13px;color:#2f4a33;white-space:nowrap}
+.sbtn.on{background:#2f5d34;border-color:#2f5d34;color:#fff}
+.sbtn.wish.on{background:#9a7040;border-color:#9a7040;color:#fff}
+.sbtn.danger{color:#9c2f1b;border-color:#e6c8c1;background:#fdf3f1}
+.res-none{padding:14px;text-align:center;color:#4b5563;font-size:14px;background:#fff;border:1px dashed #c9d6c4;border-radius:14px}
+
+.list{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.lcard{background:#F5F8F3;border:1px solid #D5DFD2;border-radius:12px;overflow:hidden}
+.lcard.tengo{border-left:4px solid #5d8a5f}
+.lcard.wishlist{border-left:4px solid #d8c29d}
+.ltoggle{display:flex;align-items:center;gap:14px;width:100%;padding:8px 14px 8px 10px;border:0;background:transparent;color:inherit;text-align:left}
+.ltoggle:hover{background:#EAF0E7}
+.lpic{flex:0 0 72px;width:72px;height:78px;display:flex;align-items:flex-end;justify-content:center}
+.lpic img{max-height:74px;max-width:100%;object-fit:contain;object-position:bottom}
+.lpic .ph{width:44px;height:64px;font-size:16px}
+.lhead{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.lhead .brandline{margin-top:0}
+.lhead .pname{font-size:16px;margin-top:2px}
+.lmeta{font-size:12.5px;color:#6b7280;margin-top:2px}
+.lbadges{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;align-items:center}
+.chev{flex:0 0 auto;color:#6b7280;font-size:18px}
+
+.backdrop{position:fixed;inset:0;background:rgba(31,41,55,.28);opacity:0;pointer-events:none;transition:opacity .22s ease;z-index:40}
+.backdrop.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(460px,100%);background:#F2F6F0;z-index:50;transform:translateX(104%);transition:transform .28s ease;box-shadow:-12px 0 40px rgba(31,41,55,.12);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer.wide{width:min(560px,100%)}
+.drawer-top{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 8px;border-bottom:1px solid #D3DDD0}
+.drawer-top .kicker{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7d857b}
+.xbtn{border:0;background:#e6ede3;width:34px;height:34px;border-radius:50%;font-size:20px;color:#4b5563;line-height:1}
+.drawer-body{overflow:auto;padding:8px 22px 36px;-webkit-overflow-scrolling:touch}
+.d-hero{display:flex;gap:16px;align-items:flex-end;padding:8px 0 6px}
+.d-hero img{height:150px;width:auto;max-width:140px;object-fit:contain}
+.d-hero .ph{width:90px;height:140px;font-size:28px}
+.d-brand{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7d857b}
+.d-hero h2{margin:4px 0 4px;font-size:24px;font-weight:550;letter-spacing:-.3px;line-height:1.15}
+.d-meta{font-size:13px;color:#6b7280}
+.d-rating{font-size:12.5px;color:#6b7280;margin-top:3px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.badge{font-size:11px;padding:3px 8px;border-radius:999px;font-weight:600;background:#eef2f7;color:#34506e}
+.manage{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px;padding:10px;background:#EAF0E7;border:1px solid #D5DFD2;border-radius:12px;align-items:center}
+.manage .ml{font-size:12.5px;color:#4b5563;margin-right:auto}
+.drawer h3,.lbody h3{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#7d857b;margin:18px 0 8px;border-bottom:1px solid #dde5d9;padding-bottom:4px;font-weight:600}
+.accords{display:flex;flex-direction:column;gap:3px;align-items:center}
+.acc-row{width:100%;display:flex;justify-content:center}
+.acc{height:22px;border-radius:0 0 10px 0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;min-width:90px;padding:0 8px;white-space:nowrap}
+.pyr-lvl{text-align:center;margin-bottom:8px}
+.pyr-t{font-size:12px;color:#7a7266;margin-bottom:4px}
+.notes{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.note{font-size:12px;background:#f7f4ef;border:1px solid #eee6da;border-radius:999px;padding:2px 8px;color:#3a342c}
+.src{font-size:11px;color:#8a8478;text-align:right;margin-top:4px}
+.usage{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+.usage-h{font-size:12px;font-weight:600;margin-bottom:4px;color:#4a443c}
+.u-row{display:grid;grid-template-columns:18px 62px 1fr 52px;align-items:center;gap:4px;font-size:12px;margin:3px 0;color:#6b6358}
+.u-row.top{color:#222;font-weight:600}
+.u-bar{background:#e8e4db;border-radius:4px;height:8px;overflow:hidden;display:block}
+.u-fill{display:block;height:100%;border-radius:4px}
+.s-invierno{background:#6fa8dc}.s-primavera{background:#93c47d}.s-verano{background:#f6b26b}.s-otono{background:#c27c4e}.s-dia{background:#ffd966}.s-noche{background:#6d6aa8}
+.u-val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.occs{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.occs-h{font-size:12px;color:#6b6358}
+.occ{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid #d8d0c4;background:#faf8f4}
+.perf{font-size:13px;line-height:1.45}
+.op{display:flex;gap:8px;font-size:13px;margin:10px 0;align-items:flex-start;line-height:1.45}
+.op-who{flex:0 0 auto;font-size:11px;font-weight:600;padding:2px 7px;border-radius:5px;margin-top:2px;max-width:120px}
+.op-who.h{background:#f3e8fb;color:#5e2d82}.op-who.s{background:#e3f3f1;color:#1f6158}.op-who.o{background:#fdf0dc;color:#8a4b08}
+.op-who.a{background:#e8eefb;color:#274690}.op-who.m{background:#fbe9e7;color:#9c2f1b}.op-who.p{background:#e6f4ea;color:#1e6b3a}.op-who.d{background:#eef0fb;color:#3b3f8f}
+.op-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.op-links a{font-size:12px;color:#2f5d34;text-decoration:none;border-bottom:1px solid #9db89a}
+.op-links a:hover{border-bottom-color:#2f5d34}
+.na{font-size:13px;color:#6b6358;background:#faf7f2;border-left:3px solid #d8d0c4;padding:8px 10px}
+
+.add-intro{font-size:14px;color:#4b5563;line-height:1.45;margin:10px 0 12px}
+.manual{margin-top:18px;border-top:1px solid #D3DDD0;padding-top:6px}
+.manual h3{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#7d857b;margin:12px 0 8px;font-weight:600}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field label{font-size:12.5px;color:#4b5563}
+.field input[type=text]{border:1px solid #c9d6c4;background:#fff;border-radius:10px;padding:9px 11px;font-size:16px;outline:none}
+.field input[type=file]{font-size:13px}
+.filepick{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filepick-name{font-size:13px;color:#6b7280}
+.preview{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#6b7280}
+.preview img{height:70px;width:auto;max-width:70px;object-fit:contain}
+.msg{font-size:13px;margin-top:8px;color:#2f5d34}
+.msg.err{color:#9c2f1b}
+.foot{max-width:1380px;margin:0 auto;padding:0 28px 30px;font-size:12px;color:#6b7280;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#1f2937;color:#fff;padding:9px 16px;border-radius:999px;font-size:13.5px;opacity:0;transition:all .25s ease;z-index:80;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+
+@media (max-width:1100px){
+  .row{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:26px}
+}
+@media (max-width:760px){
+  .topinner{padding:10px 12px;gap:8px}
+  .logo{font-size:20px}
+  .tools{margin-left:auto}
+  .views{padding-left:0;border-left:0}
+  main{padding:4px 12px 40px}
+  .foot{padding:0 14px 26px}
+  .search{order:5;flex:1 1 100%}
+  .search input{width:100%}
+  .row{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:22px}
+  .slot{height:112px}
+  .slot img{max-height:94px}
+  .row::after{top:105px}
+  .pname{font-size:12.5px}
+  .drawer,.drawer.wide{width:100%}
+  .drawer-body{padding:8px 16px 32px}
+  .usage{grid-template-columns:1fr}
+  .hero{padding:20px 14px 18px;margin-top:16px}
+  .hero h1{font-size:21px}
+  .res{flex-wrap:wrap}
+  .res-actions{width:100%;padding-left:68px}
+  .res-actions .sbtn{flex:1 1 0;text-align:center;padding:8px 10px}
+  .tbtn,.pill,.vbtn{padding:6px 10px}
+}
+@media (max-width:400px){
+  .row{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){.drawer,.backdrop,.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topinner">
+    <div class="logo" aria-label="Perfumes">
+      <svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><rect x="8" y="1" width="6" height="4" rx="1" fill="#3f6b45"/><rect x="7" y="5" width="8" height="3" rx="1" fill="#2f5d34"/><rect x="3" y="8" width="16" height="17" rx="3" fill="#3f7a48"/><rect x="6" y="13" width="10" height="7" rx="1" fill="#e7f2e6"/></svg>
+      Perfumes
+    </div>
+    <div class="pills" role="group" aria-label="Estado" id="statusPills"></div>
+    <div class="views" role="group" aria-label="Agrupar">
+      <button type="button" class="vbtn on" data-group="season">Por estación</button>
+      <button type="button" class="vbtn" data-group="status">Tengo y Wishlist</button>
+    </div>
+    <div class="views" role="group" aria-label="Vista">
+      <button type="button" class="vbtn on" data-layout="shelf">Estantería</button>
+      <button type="button" class="vbtn" data-layout="list">Lista</button>
+    </div>
+    <div class="tools">
+      <label class="search" id="collSearchWrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="collq" type="search" placeholder="Buscar en mi colección" autocomplete="off">
+      </label>
+      <button type="button" class="tbtn primary" id="addBtn">+ Agregar</button>
+      <button type="button" class="tbtn" id="exportBtn">Exportar</button>
+      <button type="button" class="tbtn" id="importBtn">Importar</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+  </div>
+</header>
+<main id="main"></main>
+<footer class="foot">Las opiniones son resúmenes de lo que dijeron los creadores en sus videos, con el link al minuto. Las notas, los acordes y los puntajes vienen de Fragrantica. Tu colección se guarda solo en este navegador: exportala para hacer una copia o pasarla a otro dispositivo.</footer>
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="dtitle">
+  <div class="drawer-top">
+    <span class="kicker" id="dkicker">Ficha</span>
+    <button type="button" class="xbtn" id="close" aria-label="Cerrar">×</button>
+  </div>
+  <div class="drawer-body" id="dbody"></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+'use strict';
+var CATALOG = [];
+var BY_ID = {};
+var KEY = 'perfumes-coleccion-v1';
+var state = { items: [] };
+var ui = { status: 'all', group: 'season', layout: 'shelf', q: '', season: 'all', occ: 'all' };
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function norm(s){ return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+
+function load(){
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) { var d = JSON.parse(raw); state.items = cleanItems(d && d.items); }
+  } catch (e) { state.items = []; }
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify({ app: 'perfumes-coleccion', version: 1, items: state.items })); }
+  catch (e) { toast('No se pudo guardar en este navegador. Exportá tu colección para no perderla.'); }
+}
+function cleanItems(arr){
+  if (!Array.isArray(arr)) return [];
+  var out = [], seen = {};
+  arr.forEach(function(it){
+    if (!it || typeof it !== 'object') return;
+    var st = it.status === 'wishlist' ? 'wishlist' : 'tengo';
+    if (it.manual) {
+      var name = String(it.name || '').trim().slice(0, 120);
+      if (!name) return;
+      var id = String(it.id || ('m-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7)));
+      if (seen[id]) return; seen[id] = 1;
+      var img = (typeof it.img === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(it.img)) ? it.img : null;
+      out.push({ id: id, manual: true, brand: String(it.brand || '').trim().slice(0, 80), name: name, img: img, status: st });
+    } else if (it.id && BY_ID[it.id] && !seen[it.id]) {
+      seen[it.id] = 1;
+      out.push({ id: it.id, status: st });
+    }
+  });
+  return out;
+}
+function findItem(id){ for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) return state.items[i]; return null; }
+function info(it){
+  if (it.manual) return { id: it.id, brand: it.brand || 'Sin marca', name: it.name, img: it.img, manual: true, seasons: '', shelf: 'none', occs: [], meta: 'Agregado a mano', gender: '' };
+  var p = BY_ID[it.id]; return p;
+}
+function displayName(p){
+  var n = p.name || '';
+  if (p.brand && norm(n).indexOf(norm(p.brand)) === 0) n = n.slice(p.brand.length).trim() || n;
+  return n;
+}
+function pic(p, cls){
+  if (p.img) return '<img src="' + p.img + '" alt="' + esc(p.name) + '" loading="lazy">';
+  var ini = esc(((p.brand || p.name || '?').trim()[0] || '?').toUpperCase());
+  return '<div class="ph" aria-hidden="true">' + ini + '</div>';
+}
+function statusLabel(st){ return st === 'wishlist' ? '<span class="wish">Wishlist</span>' : '<span class="tengo"><i></i>Tengo</span>'; }
+
+var toastT;
+function toast(msg){ var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('on'); }, 2600); }
+
+// ---------- collection actions ----------
+function setStatus(id, st, extra){
+  var it = findItem(id);
+  if (it) { it.status = st; }
+  else if (extra) { state.items.push(extra); }
+  else if (BY_ID[id]) { state.items.push({ id: id, status: st }); }
+  save(); render(); refreshOpen();
+}
+function removeItem(id){
+  state.items = state.items.filter(function(x){ return x.id !== id; });
+  save(); render();
+  if (openId === id) closeDrawer(); else refreshOpen();
+}
+
+// ---------- search ----------
+function score(p, q){
+  var toks = q.split(' ').filter(Boolean);
+  if (!toks.length) return 0;
+  var hay = norm([p.brand, p.name, p.gender].concat(p.aliases || []).join(' '));
+  var words = hay.split(' ');
+  var total = 0;
+  for (var i = 0; i < toks.length; i++) {
+    var t = toks[i], best = 0;
+    if (words.indexOf(t) >= 0) best = 3;
+    else if (words.some(function(w){ return w.indexOf(t) === 0; })) best = 2;
+    else if (t.length >= 3 && hay.indexOf(t) >= 0) best = 1;
+    else if (t.length >= 4 && words.some(function(w){ return lev(w, t) <= 1; })) best = 1;
+    if (!best) return 0;
+    total += best;
+  }
+  return total;
+}
+function lev(a, b){
+  if (Math.abs(a.length - b.length) > 1) return 9;
+  var m = a.length, n = b.length, d = [], i, j;
+  for (i = 0; i <= m; i++) d[i] = [i];
+  for (j = 0; j <= n; j++) d[0][j] = j;
+  for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) {
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  }
+  return d[m][n];
+}
+function searchCatalog(q){
+  var nq = norm(q);
+  if (!nq) return CATALOG.slice();
+  return CATALOG.map(function(p){ return { p: p, s: score(p, nq) }; }).filter(function(x){ return x.s > 0; })
+    .sort(function(a, b){ return b.s - a.s; }).map(function(x){ return x.p; });
+}
+
+function resultRow(p){
+  var it = findItem(p.id);
+  var st = it ? it.status : null;
+  return '<div class="res" data-id="' + esc(p.id) + '">' +
+    '<button type="button" class="res-pic" data-open="' + esc(p.id) + '" aria-label="Ver ficha de ' + esc(p.name) + '">' + pic(p) + '</button>' +
+    '<div class="res-info"><div class="res-brand">' + esc(p.brand) + '</div>' +
+    '<button type="button" class="res-name" data-open="' + esc(p.id) + '">' + esc(displayName(p)) + '</button>' +
+    '<div class="res-meta">' + esc(p.meta || '') + (p.gender ? ' · ' + esc(p.gender) : '') + '</div></div>' +
+    '<div class="res-actions">' +
+      '<button type="button" class="sbtn' + (st === 'tengo' ? ' on' : '') + '" data-set="' + esc(p.id) + '" data-st="tengo" aria-pressed="' + (st === 'tengo') + '">' + (st === 'tengo' ? '✓ Tengo' : 'Tengo') + '</button>' +
+      '<button type="button" class="sbtn wish' + (st === 'wishlist' ? ' on' : '') + '" data-set="' + esc(p.id) + '" data-st="wishlist" aria-pressed="' + (st === 'wishlist') + '">' + (st === 'wishlist' ? '✓ Wishlist' : 'Wishlist') + '</button>' +
+    '</div></div>';
+}
+var SEARCH_LIMIT = 24;
+function resultsHtml(q){
+  var list = searchCatalog(q);
+  var h = '';
+  if (!norm(q)) {
+    h += '<div class="res-meta" style="margin:0 2px 6px">Escribí una marca o un nombre para buscar entre los ' + CATALOG.length + ' perfumes.</div>';
+    return h;
+  }
+  h += '<div class="res-meta" style="margin:0 2px 6px">' + (list.length ? list.length + (list.length === 1 ? ' resultado' : ' resultados') : '') + '</div>';
+  if (!list.length) {
+    h += '<div class="res-none">No encontramos “' + esc(q) + '” en el catálogo.<br><button type="button" class="linkbtn" data-manual-prefill="' + esc(q) + '">Agregalo a mano</button></div>';
+  } else {
+    var shown = list.slice(0, SEARCH_LIMIT);
+    h += '<div class="results">' + shown.map(resultRow).join('') + '</div>';
+    if (list.length > SEARCH_LIMIT) h += '<div class="res-meta" style="margin:8px 2px 0">Mostrando ' + SEARCH_LIMIT + ' de ' + list.length + '. Afiná la búsqueda para ver el resto.</div>';
+  }
+  return h;
+}
+
+// ---------- main render ----------
+var SEASON_GROUPS = [
+  { key: 'warm', title: 'Primavera · Verano', icon: '☀️' },
+  { key: 'versatile', title: 'Todo el año', icon: '🗓️' },
+  { key: 'cold', title: 'Otoño · Invierno', icon: '🍂' },
+  { key: 'none', title: 'Sin estación definida', icon: '❔' }
+];
+function seasonKey(p){ var s = p.shelf; return (s === 'warm' || s === 'cold' || s === 'versatile') ? s : 'none'; }
+
+function visibleItems(){
+  var q = norm(ui.q);
+  return state.items.filter(function(it){
+    if (ui.status !== 'all' && it.status !== ui.status) return false;
+    var p = info(it);
+    if (ui.season !== 'all' && seasonKey(p) !== ui.season) return false;
+    if (ui.occ !== 'all' && (p.occs || []).indexOf(ui.occ) < 0) return false;
+    if (q) {
+      var hay = norm([p.brand, p.name].concat(p.aliases || []).join(' '));
+      if (!q.split(' ').every(function(t){ return hay.indexOf(t) >= 0; })) return false;
+    }
+    return true;
+  });
+}
+
+function shelfCols(){
+  var w = window.innerWidth;
+  if (w <= 400) return 2;
+  if (w <= 760) return 3;
+  if (w <= 1100) return 4;
+  return 7;
+}
+function shelfItem(it){
+  var p = info(it);
+  return '<button type="button" class="item" data-open="' + esc(it.id) + '">' +
+    '<span class="slot">' + pic(p) + '</span>' +
+    '<span class="brandline">' + esc(p.brand) + '</span>' +
+    '<span class="pname">' + esc(displayName(p)) + '</span>' +
+    '<span class="status">' + statusLabel(it.status) + '</span></button>';
+}
+function shelfSection(title, icon, items){
+  if (!items.length) return '';
+  var cols = shelfCols();
+  var h = '<section class="shelf"><div class="shelf-h"><span class="shelf-ic">' + icon + '</span><h2>' + esc(title) + '</h2><span class="n">' + items.length + '</span></div>';
+  for (var i = 0; i < items.length; i += cols) {
+    var chunk = items.slice(i, i + cols);
+    h += '<div class="row" style="--cols:' + cols + '">' + chunk.map(shelfItem).join('') + '</div>';
+  }
+  return h + '</section>';
+}
+function listCard(it){
+  var p = info(it);
+  return '<div class="lcard ' + it.status + '"><button type="button" class="ltoggle" data-open="' + esc(it.id) + '">' +
+    '<span class="lpic">' + pic(p) + '</span>' +
+    '<span class="lhead"><span class="brandline">' + esc(p.brand) + '</span><span class="pname">' + esc(displayName(p)) + '</span>' +
+    '<span class="lmeta">' + esc(p.meta || '') + '</span><span class="lbadges">' + statusLabel(it.status) + '</span></span>' +
+    '<span class="chev" aria-hidden="true">›</span></button></div>';
+}
+
+function emptyHero(){
+  var sugg = ['Khamrah', 'Sauvage', 'Aventus', 'Hawas', 'Fakhar Rose', '9PM'];
+  return '<section class="hero" id="emptyHero">' +
+    '<h1>Tu estantería está vacía</h1>' +
+    '<p>Buscá un perfume en el catálogo y marcalo como <b>Tengo</b> o <b>Wishlist</b> para sumarlo a tu estantería.</p>' +
+    '<div class="bigsearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
+    '<input id="heroq" type="search" placeholder="Marca o nombre, ej. Khamrah" autocomplete="off" aria-label="Buscar perfume para agregar"></div>' +
+    '<div class="chips">' + sugg.map(function(s){ return '<button type="button" class="chip" data-suggest="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div>' +
+    '<div class="results-wrap hero-results" id="heroResults"></div>' +
+    '<div class="manual-link">¿No está en el catálogo? <button type="button" class="linkbtn" data-manual-prefill="">Agregalo a mano</button></div>' +
+    '</section>';
+}
+
+function renderPills(){
+  var n = state.items.length, t = state.items.filter(function(i){ return i.status === 'tengo'; }).length, w = n - t;
+  document.getElementById('statusPills').innerHTML =
+    '<button type="button" class="pill' + (ui.status === 'all' ? ' on' : '') + '" data-status="all">Todos (' + n + ')</button>' +
+    '<button type="button" class="pill' + (ui.status === 'tengo' ? ' on' : '') + '" data-status="tengo">Tengo (' + t + ')</button>' +
+    '<button type="button" class="pill' + (ui.status === 'wishlist' ? ' on' : '') + '" data-status="wishlist">Wishlist (' + w + ')</button>';
+  document.getElementById('collSearchWrap').style.display = n ? '' : 'none';
+}
+
+var lastCols = 0;
+window.addEventListener('resize', function(){ if (shelfCols() !== lastCols) { lastCols = shelfCols(); render(); } });
+function render(){
+  lastCols = shelfCols();
+  var ae = document.activeElement;
+  var keepFocus = ae && ae.id === 'collq';
+  var caret = keepFocus ? ae.selectionStart : null;
+  renderMain();
+  if (keepFocus) { var c = document.getElementById('collq'); if (c) { c.focus(); try { c.setSelectionRange(caret, caret); } catch (e) {} } }
+}
+function renderMain(){
+  renderPills();
+  var main = document.getElementById('main');
+  if (!state.items.length) {
+    var prev = document.getElementById('heroq');
+    var keep = prev ? prev.value : '';
+    main.innerHTML = emptyHero();
+    var hq = document.getElementById('heroq');
+    hq.value = keep;
+    document.getElementById('heroResults').innerHTML = keep ? resultsHtml(keep) : '<div class="results" style="margin-top:14px">' + CATALOG.slice(0, 6).map(resultRow).join('') + '</div><div class="res-meta" style="text-align:center;margin-top:8px">Algunos del catálogo · hay ' + CATALOG.length + ' en total</div>';
+    return;
+  }
+  var items = visibleItems();
+  var occs = [];
+  state.items.forEach(function(it){ (info(it).occs || []).forEach(function(o){ if (occs.indexOf(o) < 0) occs.push(o); }); });
+  var h = '<div class="filters"><span class="lbl">Estación:</span>' +
+    [['all', 'Todas'], ['warm', 'Primavera-verano'], ['versatile', 'Todo el año'], ['cold', 'Otoño-invierno']].map(function(x){ return '<button type="button" class="fchip' + (ui.season === x[0] ? ' on' : '') + '" data-season="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  if (occs.length) h += '<div class="filters"><span class="lbl">Ocasión:</span><button type="button" class="fchip' + (ui.occ === 'all' ? ' on' : '') + '" data-occ="all">Todas</button>' +
+    occs.map(function(o){ return '<button type="button" class="fchip' + (ui.occ === o ? ' on' : '') + '" data-occ="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div>';
+  if (!items.length) {
+    h += '<div class="noresult">No hay perfumes que coincidan con estos filtros.</div>';
+  } else if (ui.layout === 'list') {
+    var groups = ui.group === 'status'
+      ? [{ k: 'tengo', t: 'Tengo', ic: '✔️' }, { k: 'wishlist', t: 'Wishlist', ic: '★' }].map(function(g){ return { title: g.t, icon: g.ic, items: items.filter(function(i){ return i.status === g.k; }) }; })
+      : SEASON_GROUPS.map(function(g){ return { title: g.title, icon: g.icon, items: items.filter(function(i){ return seasonKey(info(i)) === g.key; }) }; });
+    groups.forEach(function(g){
+      if (!g.items.length) return;
+      h += '<section class="shelf"><div class="shelf-h"><span class="shelf-ic">' + g.icon + '</span><h2>' + esc(g.title) + '</h2><span class="n">' + g.items.length + '</span></div><div class="list">' + g.items.map(listCard).join('') + '</div></section>';
+    });
+  } else if (ui.group === 'status') {
+    h += shelfSection('Tengo', '✔️', items.filter(function(i){ return i.status === 'tengo'; }));
+    h += shelfSection('Wishlist', '★', items.filter(function(i){ return i.status === 'wishlist'; }));
+  } else {
+    SEASON_GROUPS.forEach(function(g){ h += shelfSection(g.title, g.icon, items.filter(function(i){ return seasonKey(info(i)) === g.key; })); });
+  }
+  main.innerHTML = h;
+}
+
+// ---------- drawer ----------
+var drawer = document.getElementById('drawer'), backdrop = document.getElementById('backdrop'), dbody = document.getElementById('dbody');
+var openId = null, drawerMode = null, addQuery = '';
+
+function showDrawer(mode, kicker){
+  drawerMode = mode;
+  drawer.classList.toggle('wide', mode === 'add');
+  document.getElementById('dkicker').textContent = kicker;
+  drawer.classList.add('on'); backdrop.classList.add('on');
+  drawer.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+function closeDrawer(){
+  drawer.classList.remove('on'); backdrop.classList.remove('on');
+  drawer.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  openId = null; drawerMode = null;
+}
+function refreshOpen(){
+  if (drawerMode === 'ficha' && openId) renderFicha(openId, true);
+  if (drawerMode === 'add') renderAddResults();
+  var hq = document.getElementById('heroq');
+  if (hq && state.items.length === 0) { /* re-rendered */ }
+}
+
+function opsHtml(ops){
+  if (!ops || !ops.length) return '<div class="na">Todavía no hay opiniones de los canales para este perfume.</div>';
+  return '<div class="ops">' + ops.map(function(o){
+    var links = (o.links || []).map(function(l){ return '<a href="' + esc(l.href) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + ' ↗</a>'; }).join('');
+    return '<div class="op"><span class="op-who ' + esc(o.cls) + '">' + esc(o.who) + '</span><span><span class="op-text">' + esc(o.text) + '</span>' + (links ? '<span class="op-links">' + links + '</span>' : '') + '</span></div>';
+  }).join('') + '</div>';
+}
+function manageHtml(id){
+  var it = findItem(id);
+  var st = it ? it.status : null;
+  var h = '<div class="manage"><span class="ml">' + (st ? (st === 'tengo' ? 'En tu colección: Tengo' : 'En tu colección: Wishlist') : 'Todavía no está en tu colección') + '</span>' +
+    '<button type="button" class="sbtn' + (st === 'tengo' ? ' on' : '') + '" data-set="' + esc(id) + '" data-st="tengo">Tengo</button>' +
+    '<button type="button" class="sbtn wish' + (st === 'wishlist' ? ' on' : '') + '" data-set="' + esc(id) + '" data-st="wishlist">Wishlist</button>';
+  if (st) h += '<button type="button" class="sbtn danger" data-remove="' + esc(id) + '">Quitar</button>';
+  return h + '</div>';
+}
+function renderFicha(id, keepScroll){
+  var it = findItem(id);
+  var p = it ? info(it) : BY_ID[id];
+  if (!p) return;
+  var top = keepScroll ? dbody.scrollTop : 0;
+  openId = id;
+  var h = '<div class="d-hero">' + pic(p) + '<div><div class="d-brand">' + esc(p.brand) + '</div><h2 id="dtitle">' + esc(displayName(p)) + '</h2>' +
+    '<div class="d-meta">' + esc(p.meta || '') + (p.gender ? ' · ' + esc(p.gender) : '') + '</div>' +
+    (p.rating ? '<div class="d-rating">' + p.rating + '</div>' : '') + '</div></div>';
+  h += manageHtml(id);
+  if (p.manual) {
+    h += '<h3>Ficha</h3><div class="na">Este perfume lo agregaste a mano, así que no tiene ficha del catálogo. Todavía no hay opiniones de los canales.</div>';
+  } else {
+    h += p.base || '';
+    if ((p.occs || []).length) h += '<div class="occs"><span class="occs-h">Ocasiones:</span>' + p.occs.map(function(o){ return '<span class="occ">' + esc(o) + '</span>'; }).join('') + '</div>';
+    if (p.perf) h += '<h3>Duración y proyección</h3><div class="perf">' + esc(p.perf) + '</div>';
+    h += '<h3>Qué dicen los canales</h3>' + opsHtml(p.ops);
+  }
+  dbody.innerHTML = h;
+  dbody.scrollTop = top;
+}
+function openFicha(id){ renderFicha(id, false); showDrawer('ficha', 'Ficha'); }
+
+function manualFormHtml(prefill){
+  return '<div class="manual" id="manualBox"><h3>Agregar un perfume a mano</h3>' +
+    '<div class="field"><label for="mBrand">Marca</label><input type="text" id="mBrand" maxlength="80" autocomplete="off"></div>' +
+    '<div class="field"><label for="mName">Nombre</label><input type="text" id="mName" maxlength="120" autocomplete="off" value="' + esc(prefill || '') + '"></div>' +
+    '<div class="field"><label for="mPhoto">Foto del frasco (opcional)</label><div class="filepick"><input type="file" id="mPhoto" accept="image/*" hidden><button type="button" class="tbtn" id="mPhotoBtn">Elegir foto</button><span class="filepick-name" id="mPhotoName">Ninguna foto elegida</span></div></div>' +
+    '<div class="preview" id="mPreview"></div>' +
+    '<div class="res-actions" style="margin-top:10px"><button type="button" class="sbtn" id="mTengo">Agregar a Tengo</button><button type="button" class="sbtn wish" id="mWish">Agregar a Wishlist</button></div>' +
+    '<div class="msg" id="mMsg"></div></div>';
+}
+var manualImg = null;
+function openAdd(prefillManual, focusManual){
+  manualImg = null;
+  dbody.innerHTML = '<p class="add-intro">Buscá en el catálogo (' + CATALOG.length + ' perfumes) y tocá <b>Tengo</b> o <b>Wishlist</b>.</p>' +
+    '<div class="bigsearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
+    '<input id="addq" type="search" placeholder="Marca o nombre" autocomplete="off" aria-label="Buscar perfume en el catálogo" value="' + esc(addQuery) + '"></div>' +
+    '<div id="addResults" style="margin-top:12px"></div>' + manualFormHtml(prefillManual || '');
+  renderAddResults();
+  showDrawer('add', 'Agregar perfume');
+  if (focusManual) { var mb = document.getElementById('manualBox'); mb.scrollIntoView(); document.getElementById('mName').focus(); }
+  else if (window.innerWidth > 760) document.getElementById('addq').focus();
+}
+function renderAddResults(){
+  var box = document.getElementById('addResults'); if (!box) return;
+  var q = document.getElementById('addq'); addQuery = q ? q.value : addQuery;
+  box.innerHTML = resultsHtml(addQuery);
+}
+
+function downscale(file, cb){
+  var url = URL.createObjectURL(file);
+  var img = new Image();
+  img.onload = function(){
+    var max = 360, w = img.naturalWidth, h = img.naturalHeight;
+    var k = Math.min(1, max / Math.max(w, h));
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    cb(c.toDataURL('image/jpeg', 0.82));
+  };
+  img.onerror = function(){ URL.revokeObjectURL(url); cb(null); };
+  img.src = url;
+}
+function addManual(st){
+  var brand = document.getElementById('mBrand').value.trim();
+  var name = document.getElementById('mName').value.trim();
+  var msg = document.getElementById('mMsg');
+  if (!name) { msg.className = 'msg err'; msg.textContent = 'Escribí el nombre del perfume.'; return; }
+  var id = 'm-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+  state.items.push({ id: id, manual: true, brand: brand, name: name, img: manualImg, status: st });
+  manualImg = null;
+  save(); render();
+  toast('Agregado a ' + (st === 'wishlist' ? 'Wishlist' : 'Tengo') + ': ' + name);
+  openFicha(id);
+}
+
+// ---------- export / import ----------
+function exportJson(){
+  var data = { app: 'perfumes-coleccion', version: 1, exported: new Date().toISOString(), items: state.items };
+  var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'mi-coleccion-perfumes.json';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast('Colección exportada (' + state.items.length + ')');
+}
+function importJson(file){
+  var r = new FileReader();
+  r.onload = function(){
+    try {
+      var d = JSON.parse(r.result);
+      var arr = Array.isArray(d) ? d : (d && d.items);
+      if (!Array.isArray(arr)) throw new Error('formato');
+      var items = cleanItems(arr);
+      if (state.items.length && !confirm('Esto reemplaza tu colección actual (' + state.items.length + ') por la del archivo (' + items.length + '). ¿Seguimos?')) return;
+      state.items = items; save(); render(); closeDrawer();
+      toast('Colección importada (' + items.length + ')');
+    } catch (e) { toast('El archivo no es una colección válida.'); }
+  };
+  r.readAsText(file);
+}
+
+// ---------- events ----------
+document.addEventListener('click', function(e){
+  var t = e.target.closest('button, a');
+  if (!t) return;
+  if (t.dataset.open) { openFicha(t.dataset.open); return; }
+  if (t.dataset.set) {
+    var id = t.dataset.set, st = t.dataset.st;
+    var cur = findItem(id);
+    if (cur && cur.status === st && drawerMode !== 'ficha') { /* already */ }
+    setStatus(id, st);
+    var p = cur ? info(cur) : BY_ID[id];
+    toast((p ? displayName(p) : 'Perfume') + ' → ' + (st === 'wishlist' ? 'Wishlist' : 'Tengo'));
+    return;
+  }
+  if (t.dataset.remove) { removeItem(t.dataset.remove); toast('Quitado de tu colección'); return; }
+  if (t.dataset.status) { ui.status = t.dataset.status; render(); return; }
+  if (t.dataset.group) { ui.group = t.dataset.group; document.querySelectorAll('[data-group]').forEach(function(b){ b.classList.toggle('on', b.dataset.group === ui.group); }); render(); return; }
+  if (t.dataset.layout) { ui.layout = t.dataset.layout; document.querySelectorAll('[data-layout]').forEach(function(b){ b.classList.toggle('on', b.dataset.layout === ui.layout); }); render(); return; }
+  if (t.dataset.season) { ui.season = t.dataset.season; render(); return; }
+  if (t.dataset.occ) { ui.occ = t.dataset.occ; render(); return; }
+  if (t.dataset.suggest) { var hq = document.getElementById('heroq'); if (hq) { hq.value = t.dataset.suggest; document.getElementById('heroResults').innerHTML = resultsHtml(hq.value); } return; }
+  if (t.hasAttribute('data-manual-prefill')) { openAdd(t.dataset.manualPrefill || '', true); return; }
+  if (t.id === 'mTengo') { addManual('tengo'); return; }
+  if (t.id === 'mWish') { addManual('wishlist'); return; }
+});
+document.addEventListener('input', function(e){
+  if (e.target.id === 'heroq') document.getElementById('heroResults').innerHTML = e.target.value ? resultsHtml(e.target.value) : resultsHtml('');
+  if (e.target.id === 'addq') renderAddResults();
+  if (e.target.id === 'collq') { ui.q = e.target.value; render(); var c = document.getElementById('collq'); }
+});
+document.addEventListener('change', function(e){
+  if (e.target.id === 'mPhoto') {
+    var f = e.target.files && e.target.files[0];
+    var pv = document.getElementById('mPreview');
+    var nm = document.getElementById('mPhotoName');
+    if (nm) nm.textContent = f ? f.name : 'Ninguna foto elegida';
+    if (!f) { manualImg = null; pv.innerHTML = ''; return; }
+    downscale(f, function(d){
+      manualImg = d;
+      pv.innerHTML = d ? '<img src="' + d + '" alt="Vista previa"><span>Foto lista</span>' : '<span>No se pudo leer la imagen.</span>';
+    });
+  }
+  if (e.target.id === 'importFile') {
+    var file = e.target.files && e.target.files[0];
+    if (file) importJson(file);
+    e.target.value = '';
+  }
+});
+document.getElementById('addBtn').addEventListener('click', function(){ addQuery = ''; openAdd('', false); });
+document.addEventListener('click', function(e){
+  if (e.target.id === 'mPhotoBtn') { var inp = document.getElementById('mPhoto'); if (inp) inp.click(); }
+});
+document.getElementById('exportBtn').addEventListener('click', exportJson);
+document.getElementById('importBtn').addEventListener('click', function(){ document.getElementById('importFile').click(); });
+document.getElementById('close').addEventListener('click', closeDrawer);
+backdrop.addEventListener('click', closeDrawer);
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && drawer.classList.contains('on')) closeDrawer(); });
+
+fetch('catalog.json').then(function(r){ if (!r.ok) throw new Error('catalog'); return r.json(); }).then(function(data){
+  CATALOG = data;
+  BY_ID = {};
+  CATALOG.forEach(function(p){ BY_ID[p.id] = p; });
+  load();
+  render();
+}).catch(function(){
+  document.getElementById('main').innerHTML = '<p class="add-intro">No se pudo cargar el catálogo. Abrí la página desde un servidor web.</p>';
+});
+})();
+</script>
+</body>
+</html>
